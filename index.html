@@ -1,0 +1,713 @@
+<title>Trámites de Salud</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+  /* Layout: barra fija con las secciones de cada perfil; contenido en una columna de 60rem. Ingreso en dos columnas. */
+  :root {
+    --bg: #f3f7f7;
+    --surface: #ffffff;
+    --fg: #10242b;
+    --muted: #566b72;
+    --line: #d3e0e2;
+    --accent: #0b6b73;
+    --accent-fg: #ffffff;
+    --accent-soft: #e0f1f2;
+    --ok: #1f7a4d;
+    --ok-soft: #e0f3e8;
+    --warn: #8f5500;
+    --warn-soft: #fdefd3;
+    --crit: #a8322d;
+    --crit-soft: #fbe4e2;
+    --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0c1a1e; --surface: #13262b; --fg: #e6f0f1; --muted: #9bb2b8; --line: #27424b;
+      --accent: #5cc5cd; --accent-fg: #06262a; --accent-soft: #143a40;
+      --ok: #6fd09c; --ok-soft: #12351f; --warn: #f0b955; --warn-soft: #3a2c10;
+      --crit: #f29a94; --crit-soft: #3c1b19; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0c1a1e; --surface: #13262b; --fg: #e6f0f1; --muted: #9bb2b8; --line: #27424b;
+    --accent: #5cc5cd; --accent-fg: #06262a; --accent-soft: #143a40;
+    --ok: #6fd09c; --ok-soft: #12351f; --warn: #f0b955; --warn-soft: #3a2c10;
+    --crit: #f29a94; --crit-soft: #3c1b19; color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 48px;
+  }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+  .wrap { max-width: 60rem; margin: 0 auto; }
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; margin: 0; text-wrap: balance; }
+  p { margin: 0; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+  /* Barra */
+  .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding-block: 14px 0; margin-bottom: 24px; }
+  .brand-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding-bottom: 12px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .mark { width: 36px; height: 36px; flex: none; border-radius: 8px; background: var(--accent); color: var(--accent-fg); display: grid; place-items: center; }
+  .brand h1 { font-size: 1.25rem; }
+  .brand p { font-size: .82rem; color: var(--muted); }
+  .who { display: flex; align-items: center; gap: 10px; font-size: .9rem; min-width: 0; flex-wrap: wrap; }
+  .who b { font-weight: 600; overflow-wrap: anywhere; }
+  .tabs { display: flex; gap: 4px; overflow-x: auto; }
+  .tabs a { flex: 1 1 0; text-align: center; white-space: nowrap; text-decoration: none; color: var(--muted); font-weight: 500; font-size: .95rem; padding: 10px 14px; border-bottom: 3px solid transparent; }
+  .tabs a:hover { color: var(--fg); }
+  .tabs a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  @media (min-width: 720px) { .tabs a { flex: 0 0 auto; padding-inline: 20px; } }
+
+  .intro { margin-bottom: 20px; }
+  .intro h2 { font-size: 1.6rem; margin-bottom: 6px; }
+  .intro p { color: var(--muted); max-width: 65ch; }
+
+  .btn { font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-fg); text-decoration: none; display: inline-block; }
+  .btn.ghost { background: transparent; color: var(--accent); }
+  .btn.small { padding: 5px 11px; font-size: .84rem; }
+  .btn.danger { border-color: var(--crit); background: transparent; color: var(--crit); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  .field { width: 100%; min-width: 0; font: inherit; padding: 10px 13px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+  textarea.field { resize: vertical; }
+  label.lbl { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 4px; }
+  .hint { font-size: .86rem; color: var(--muted); }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .grid2 { display: grid; gap: 14px; grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+  .checks { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  .checks label { display: flex; align-items: center; gap: 7px; font-size: .9rem; cursor: pointer; }
+  .checks input { width: 17px; height: 17px; accent-color: var(--accent); }
+
+  .pill { font-size: .78rem; font-weight: 600; padding: 3px 11px; border-radius: 999px; white-space: nowrap; display: inline-block; }
+  .pill.tramite { background: var(--accent-soft); color: var(--accent); }
+  .pill.obs { background: var(--warn-soft); color: var(--warn); }
+  .pill.fin { background: var(--ok-soft); color: var(--ok); }
+  .pill.r-admin { background: var(--accent); color: var(--accent-fg); }
+  .pill.r-operador { background: var(--ok-soft); color: var(--ok); }
+  .pill.r-solicitante { background: var(--line); color: var(--fg); }
+  .pill.off { background: var(--crit-soft); color: var(--crit); }
+
+  /* Ingreso */
+  .login { display: grid; gap: 22px; grid-template-columns: 1fr; align-items: start; }
+  @media (min-width: 820px) { .login { grid-template-columns: 1.1fr 1fr; } }
+  .login h2 { font-size: 1.35rem; margin-bottom: 4px; }
+  .login .sub { color: var(--muted); font-size: .92rem; margin-bottom: 16px; }
+  .err { padding: 10px 12px; border-radius: 8px; background: var(--crit-soft); color: var(--crit); font-size: .9rem; }
+  .linklike { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; }
+  .door { display: block; text-decoration: none; color: inherit; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 16px 18px; }
+  .door:hover { border-color: var(--accent); }
+  .door h3 { font-size: 1.05rem; color: var(--accent); }
+  .door p { color: var(--muted); font-size: .9rem; }
+  .side { display: flex; flex-direction: column; gap: 12px; }
+  .demo { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line); }
+  .demo h3 { font-size: .95rem; margin-bottom: 8px; }
+  .demo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 0; font-size: .88rem; }
+  .demo-row span.cred { color: var(--muted); font-variant-numeric: tabular-nums; flex: 1 1 10rem; }
+
+  /* Requisitos */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .chip { font: inherit; font-size: .9rem; cursor: pointer; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  details.tramite { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+  details.tramite[open] { border-color: var(--accent); }
+  details.tramite summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 16px 18px; }
+  details.tramite summary::-webkit-details-marker { display: none; }
+  .s-main { flex: 1; min-width: 0; }
+  .s-main h3 { font-size: 1.05rem; }
+  .s-main p { font-size: .88rem; color: var(--muted); }
+  .tag { font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  .tag.renov { background: var(--warn-soft); color: var(--warn); }
+  .caret { flex: none; width: 10px; height: 10px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .15s; }
+  details[open] > summary .caret { transform: rotate(-135deg); }
+  .t-body { padding: 0 18px 18px; border-top: 1px solid var(--line); }
+  .t-body > p { padding-top: 14px; color: var(--muted); font-size: .92rem; }
+  .reqs { list-style: none; margin: 12px 0 0; padding: 0; }
+  .reqs li { border-bottom: 1px dashed var(--line); }
+  .reqs li:last-child { border-bottom: 0; }
+  .reqs label { display: flex; gap: 12px; align-items: flex-start; padding: 10px 2px; cursor: pointer; }
+  .reqs input { margin-top: 4px; width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+  .reqs input:checked + span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+  .t-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 14px; }
+  .progress { flex: 1 1 12rem; font-size: .88rem; color: var(--muted); }
+  .bar-track { height: 6px; border-radius: 3px; background: var(--line); margin-top: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; width: 0; background: var(--ok); transition: width .2s; }
+
+  /* Expedientes */
+  .search { display: flex; flex-wrap: wrap; gap: 10px; }
+  .search .field { flex: 1 1 14rem; width: auto; }
+  .search label { flex: 1 1 100%; }
+  .examples { margin-top: 12px; font-size: .88rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+  .examples button { font: inherit; font-size: .85rem; cursor: pointer; border: 1px solid var(--line); background: transparent; color: var(--accent); border-radius: 6px; padding: 3px 10px; font-variant-numeric: tabular-nums; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 14px; }
+  .toolbar .chips { margin: 0; }
+  .toolbar .field { flex: 1 1 14rem; width: auto; }
+  .erow { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+  .erow.open { border-color: var(--accent); }
+  .ehead { width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+  .ehead .e-id { font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ehead .e-info { flex: 1 1 14rem; min-width: 0; font-size: .9rem; color: var(--muted); overflow-wrap: anywhere; }
+  .ebody { padding: 4px 18px 18px; border-top: 1px solid var(--line); }
+  .erow + .erow { margin-top: 10px; }
+  .meta { font-size: .9rem; color: var(--muted); padding-top: 12px; }
+  .aviso { margin-top: 14px; padding: 12px 14px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); font-size: .92rem; }
+  .noenc { padding: 14px; border-radius: 8px; background: var(--crit-soft); color: var(--crit); font-size: .95rem; }
+  .vacio { padding: 22px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; }
+  .steps { list-style: none; margin: 18px 0 0; padding: 0; }
+  .steps li { position: relative; padding: 0 0 20px 38px; }
+  .steps li:last-child { padding-bottom: 0; }
+  .steps li::before { content: ""; position: absolute; left: 11px; top: 24px; bottom: 0; width: 2px; background: var(--line); }
+  .steps li:last-child::before { display: none; }
+  .steps li.done::before { background: var(--ok); }
+  .dot { position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); display: grid; place-items: center; font-size: .75rem; font-weight: 700; }
+  .done .dot { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+  .current .dot { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); }
+  .current.obs .dot { border-color: var(--warn); background: var(--warn); color: var(--surface); }
+  .steps strong { display: block; font-weight: 600; }
+  .steps .pend strong { color: var(--muted); font-weight: 500; }
+  h3.sub { font-size: 1rem; margin: 24px 0 8px; }
+  .hist { list-style: none; margin: 0; padding: 0; }
+  .hist li { display: flex; gap: 14px; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: .92rem; }
+  .hist li:last-child { border-bottom: 0; }
+  .hist time { flex: none; width: 5.5rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .hist small { display: block; color: var(--muted); }
+  .acts { margin-top: 22px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); display: flex; flex-direction: column; gap: 10px; }
+  .res-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 16px; }
+  .res-head h2 { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+  .res-head p { color: var(--muted); font-size: .92rem; }
+
+  /* Panel y tablas */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .stat b { display: block; font-family: var(--font-display); font-size: 1.9rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: .85rem; color: var(--muted); }
+  .tblwrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td select.field { padding: 6px 9px; width: auto; }
+  h3.sec { font-size: 1.1rem; margin: 28px 0 10px; }
+
+  /* Compartir */
+  .share { display: grid; gap: 22px; grid-template-columns: 1fr; align-items: start; }
+  @media (min-width: 720px) { .share { grid-template-columns: 17rem 1fr; } }
+  .qrbox { background: #ffffff; border: 1px solid var(--line); border-radius: 10px; padding: 16px; max-width: 17rem; }
+  .qrbox svg { display: block; width: 100%; height: auto; }
+
+  .nota { margin-top: 28px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 8px; font-size: .84rem; color: var(--muted); }
+  .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); background: var(--fg); color: var(--bg); padding: 10px 18px; border-radius: 8px; font-size: .9rem; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 20; max-width: calc(100% - 32px); }
+  .toast.on { opacity: 1; transform: translateX(-50%); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="bar" id="hdr"></header>
+  <main id="app"></main>
+  <p class="nota">Versión de demostración. El ingreso, los perfiles y los permisos están simulados en esta página y los cambios quedan guardados solo en este navegador. Para usarla con personas reales hace falta un servidor con usuarios, claves cifradas y registro de cambios.</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ============ DATOS BASE (editar acá) ============ */
+const AREAS = [
+  { id: "profesionales", nombre: "Profesionales" },
+  { id: "instituciones", nombre: "Instituciones de salud" },
+  { id: "opticas", nombre: "Ópticas" },
+  { id: "ambulancias", nombre: "Ambulancias" },
+  { id: "otros", nombre: "Otros" }
+];
+const AREA = Object.fromEntries(AREAS.map((a) => [a.id, a.nombre]));
+const ROL = { admin: "Administrador", operador: "Operador", solicitante: "Solicitante" };
+const ETAPAS_GRAL = ["Ingreso", "Revisión de documentación", "Inspección", "Dictamen", "Resolución", "Finalizado"];
+function etapasDe(cat) {
+  if (cat === "profesionales") return ["Ingreso", "Revisión de documentación", "Dictamen", "Matrícula emitida"];
+  if (cat === "ambulancias") return ["Ingreso", "Revisión de documentación", "Inspección del vehículo", "Dictamen", "Resolución", "Finalizado"];
+  return ETAPAS_GRAL.slice();
+}
+
+const TRAMITES_BASE = [
+  { id: "titulo", cat: "profesionales", tipo: "Primera vez", nombre: "Registro de título profesional", desc: "Inscripción del título para obtener la matrícula habilitante.",
+    reqs: ["Nota de solicitud de inscripción dirigida a la autoridad sanitaria", "DNI: original y fotocopia, frente y dorso", "Título original y fotocopia, legalizado por la autoridad que corresponda", "Certificado analítico legalizado, si se exige para la profesión", "Certificado de antecedentes penales vigente", "Certificado de domicilio", "Dos fotos carnet 4 × 4", "Comprobante de pago de la tasa de inscripción"] },
+  { id: "hab-inst", cat: "instituciones", tipo: "Primera vez", nombre: "Habilitación de institución de salud", desc: "Para clínicas, sanatorios, centros de diagnóstico y otros establecimientos con atención de pacientes.",
+    reqs: ["Nota de solicitud firmada por el titular o su representante legal", "Documentación societaria o personería jurídica, y DNI del titular", "Designación del director técnico o responsable médico, con matrícula vigente y aceptación del cargo", "Planos aprobados de la planta física y memoria descriptiva de los servicios", "Habilitación municipal y certificado de aptitud de bomberos", "Contrato con empresa habilitada para el retiro de residuos patogénicos", "Listado de equipamiento y nómina del personal profesional con matrículas", "Comprobante de pago de la tasa de habilitación"] },
+  { id: "renov-inst", cat: "instituciones", tipo: "Renovación", nombre: "Renovación de habilitación de institución de salud", desc: "Presentar antes del vencimiento de la habilitación vigente.",
+    reqs: ["Nota de solicitud de renovación", "Copia de la habilitación vigente", "Director técnico actualizado y nómina del personal con matrículas vigentes", "Certificado de bomberos y contrato de residuos patogénicos vigentes", "Constancia de mantenimiento y calibración del equipamiento crítico", "Declaración jurada de que no hubo modificaciones edilicias, o planos actualizados si las hubo", "Comprobante de pago de la tasa de renovación"] },
+  { id: "consultorio", cat: "instituciones", tipo: "Primera vez", nombre: "Habilitación de consultorio", desc: "Consultorios particulares de profesionales de la salud.",
+    reqs: ["Nota de solicitud", "DNI y matrícula vigente del profesional titular", "Plano o croquis del consultorio con medidas", "Habilitación municipal del local", "Contrato de residuos patogénicos, si el consultorio los genera", "Comprobante de pago de la tasa de habilitación"] },
+  { id: "optica", cat: "opticas", tipo: "Primera vez", nombre: "Habilitación de óptica", desc: "Locales de venta y taller de lentes y armazones.",
+    reqs: ["Nota de solicitud", "DNI del titular y documentación societaria si es persona jurídica", "Título y matrícula del óptico técnico responsable, con constancia de su dedicación al local", "Plano o croquis del local con sala de atención y taller", "Habilitación comercial municipal", "Listado de equipamiento del taller", "Comprobante de pago de la tasa de habilitación"] },
+  { id: "ambulancia", cat: "ambulancias", tipo: "Primera vez", nombre: "Habilitación de ambulancia y traslado sanitario", desc: "Unidades de traslado y empresas de emergencias médicas.",
+    reqs: ["Nota de solicitud", "Título de propiedad o cédula del vehículo, y contrato si pertenece a un tercero", "Verificación técnica vehicular y seguro vigentes, con cobertura para personas transportadas", "Listado de equipamiento y medicación de emergencia según el tipo de unidad", "Nómina del personal (médico, enfermería, conductor) con matrícula o licencia profesional", "Designación del responsable médico", "Protocolo de limpieza y desinfección de la unidad", "Comprobante de pago de la tasa de habilitación"] },
+  { id: "farmacia", cat: "otros", tipo: "Primera vez", nombre: "Habilitación de farmacia", desc: "Oficinas de farmacia y droguerías.",
+    reqs: ["Nota de solicitud", "DNI del titular y documentación societaria si es persona jurídica", "Título y matrícula del director técnico farmacéutico, con aceptación del cargo", "Plano del local con depósito y sector de atención", "Habilitación comercial municipal", "Libros oficiales rubricados", "Comprobante de pago de la tasa de habilitación"] }
+];
+
+function seed() {
+  const et6 = ETAPAS_GRAL.slice();
+  return {
+    seq: 5402,
+    users: [
+      { id: "u-admin", nombre: "Laura Giménez", usuario: "admin", clave: "demo", rol: "admin", areas: [], activo: true },
+      { id: "u-op1", nombre: "Ricardo Paz", usuario: "rpaz", clave: "demo", rol: "operador", areas: ["instituciones"], activo: true },
+      { id: "u-op2", nombre: "Marta Olivera", usuario: "molivera", clave: "demo", rol: "operador", areas: ["profesionales"], activo: true },
+      { id: "u-op3", nombre: "Sergio Ledesma", usuario: "sledesma", clave: "demo", rol: "operador", areas: ["opticas", "ambulancias", "otros"], activo: true },
+      { id: "u-s1", nombre: "Sanatorio Modelo S.R.L. (ejemplo)", usuario: "30111222", clave: "demo", rol: "solicitante", areas: [], activo: true },
+      { id: "u-s2", nombre: "María Torres (ejemplo)", usuario: "28555666", clave: "demo", rol: "solicitante", areas: [], activo: true }
+    ],
+    tramites: JSON.parse(JSON.stringify(TRAMITES_BASE)),
+    expedientes: [
+      { id: "EXP-2026-005401", tramiteId: "ambulancia", sid: null, solicitante: "Emergencias Ejemplo S.R.L.", estado: "tramite", etapas: etapasDe("ambulancias"), idx: 0, obs: "",
+        historial: [{ f: "2026-11-24", t: "Ingreso por mesa de entradas", por: "Mesa de entradas" }] },
+      { id: "EXP-2026-005230", tramiteId: "titulo", sid: "u-s2", solicitante: "María Torres (ejemplo)", estado: "obs", etapas: etapasDe("profesionales"), idx: 1, obs: "Falta la legalización del título original. Presentala en mesa de entradas para que el trámite continúe.",
+        historial: [{ f: "2026-10-08", t: "Ingreso por mesa de entradas", por: "Mesa de entradas" }, { f: "2026-10-20", t: "Pasó a: Revisión de documentación", por: "Marta Olivera" }, { f: "2026-11-19", t: "Observación: falta la legalización del título original", por: "Marta Olivera" }] },
+      { id: "EXP-2026-004812", tramiteId: "hab-inst", sid: "u-s1", solicitante: "Sanatorio Modelo S.R.L. (ejemplo)", estado: "tramite", etapas: et6.slice(), idx: 2, obs: "",
+        historial: [{ f: "2026-09-03", t: "Ingreso por mesa de entradas", por: "Mesa de entradas" }, { f: "2026-09-17", t: "Pasó a: Revisión de documentación", por: "Ricardo Paz" }, { f: "2026-11-12", t: "Pasó a: Inspección. Se programó para el 03/12/2026", por: "Ricardo Paz" }] },
+      { id: "EXP-2025-009977", tramiteId: "renov-inst", sid: "u-s1", solicitante: "Sanatorio Modelo S.R.L. (ejemplo)", estado: "fin", etapas: et6.slice(), idx: 5, obs: "",
+        historial: [{ f: "2025-11-04", t: "Ingreso por mesa de entradas", por: "Mesa de entradas" }, { f: "2025-11-27", t: "Pasó a: Revisión de documentación", por: "Ricardo Paz" }, { f: "2026-01-15", t: "Dictamen técnico y legal favorable", por: "Ricardo Paz" }, { f: "2026-02-02", t: "Resolución firmada", por: "Ricardo Paz" }, { f: "2026-02-10", t: "Expediente finalizado. Certificado listo para retirar", por: "Ricardo Paz" }] }
+    ]
+  };
+}
+
+/* ============ ESTADO ============ */
+const KEY = "tramites-salud-demo-v2", SKEY = "tramites-salud-demo-sesion";
+function load() { try { const r = localStorage.getItem(KEY); if (r) return JSON.parse(r); } catch (e) {} return null; }
+let DB = load() || seed();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} }
+let me = null;
+try { const id = sessionStorage.getItem(SKEY); me = DB.users.find((u) => u.id === id && u.activo) || null; } catch (e) {}
+const ui = { cat: "todos", est: "todos", urol: "todos", q: "", sel: null, err: "", reg: false, confirm: null, qrBase: "", checks: {} };
+let downloads = null;
+
+/* ============ UTILIDADES ============ */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fecha = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
+const hoy = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const tramiteDe = (x) => DB.tramites.find((t) => t.id === x.tramiteId);
+const areaDe = (x) => (tramiteDe(x) || {}).cat;
+const nuevoId = (p) => p + "-" + Math.random().toString(36).slice(2, 9);
+let toastTimer;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 2800); }
+async function copiar(texto, ok) {
+  try { await navigator.clipboard.writeText(texto); toast(ok); } catch (e) { toast("No se pudo copiar. Seleccioná el texto y copialo a mano."); }
+}
+async function guardarArchivo(filename, data, ok) {
+  if (!downloads) return;
+  try { await downloads.save({ filename, data }); toast(ok); }
+  catch (e) { if (e && e.code === "declined") return; toast("No se pudo guardar el archivo en este dispositivo."); }
+}
+const pillEstado = (x) => x.estado === "fin" ? '<span class="pill fin">Finalizado</span>' : x.estado === "obs" ? '<span class="pill obs">Requiere acción del solicitante</span>' : '<span class="pill tramite">En trámite</span>';
+const pillRol = (r) => `<span class="pill r-${r}">${ROL[r]}</span>`;
+
+/* ============ PERMISOS ============ */
+function canEdit(x) {
+  if (!me) return false;
+  if (me.rol === "admin") return true;
+  return me.rol === "operador" && me.areas.includes(areaDe(x));
+}
+function visibles() {
+  if (!me) return [];
+  if (me.rol === "admin") return DB.expedientes;
+  if (me.rol === "operador") return DB.expedientes.filter((x) => me.areas.includes(areaDe(x)));
+  return DB.expedientes.filter((x) => x.sid === me.id);
+}
+function vistasPermitidas() {
+  if (!me) return ["ingreso", "requisitos", "seguimiento"];
+  if (me.rol === "admin") return ["panel", "expedientes", "tramites", "usuarios", "compartir", "requisitos"];
+  if (me.rol === "operador") return ["expedientes", "requisitos"];
+  return ["mis", "nuevo", "requisitos"];
+}
+const NAV = { ingreso: "Ingresar", requisitos: "Requisitos", seguimiento: "Seguir expediente", panel: "Panel", expedientes: "Expedientes", tramites: "Trámites", usuarios: "Usuarios", compartir: "QR y enlace", mis: "Mis trámites", nuevo: "Nuevo trámite" };
+function vistaActual() { const h = location.hash.replace("#", ""); const a = vistasPermitidas(); return a.includes(h) ? h : a[0]; }
+function ir(v) { if (location.hash === "#" + v) render(); else location.hash = v; }
+
+/* ============ ACCIONES SOBRE EXPEDIENTES ============ */
+function movimiento(x, texto) { x.historial.push({ f: hoy(), t: texto, por: me.nombre }); }
+function avanzar(x, nota) {
+  if (!canEdit(x) || x.estado !== "tramite") return;
+  x.idx += 1;
+  const ult = x.idx >= x.etapas.length - 1;
+  if (ult) { x.idx = x.etapas.length - 1; x.estado = "fin"; movimiento(x, "Expediente finalizado" + (nota ? ". " + nota : "")); }
+  else movimiento(x, "Pasó a: " + x.etapas[x.idx] + (nota ? ". " + nota : ""));
+  save();
+}
+function observar(x, texto) { if (!canEdit(x) || x.estado !== "tramite" || !texto) return; x.estado = "obs"; x.obs = texto; movimiento(x, "Observación: " + texto); save(); }
+function subsanar(x, nota) { if (!canEdit(x) || x.estado !== "obs") return; x.estado = "tramite"; x.obs = ""; movimiento(x, "Observación subsanada" + (nota ? ". " + nota : "")); save(); }
+function agregarNota(x, texto) { if (!canEdit(x) || !texto) return; movimiento(x, texto); save(); }
+
+/* ============ VISTAS: ENCABEZADO ============ */
+function renderHdr() {
+  const tabs = vistasPermitidas().map((v) => `<a href="#${v}" data-view="${v}" ${v === vistaActual() ? 'aria-current="page"' : ""}>${NAV[v]}</a>`).join("");
+  const who = me
+    ? `<div class="who"><b>${esc(me.nombre)}</b>${pillRol(me.rol)}<button class="btn ghost small" type="button" data-act="logout">Salir</button></div>`
+    : `<div class="who"><span class="hint">Sin ingresar</span></div>`;
+  $("#hdr").innerHTML = `<div class="brand-row"><div class="brand"><div class="mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M7.5 1h5v6.5H19v5h-6.5V19h-5v-6.5H1v-5h6.5z"/></svg></div><div><h1>Trámites de Salud</h1><p>Requisitos y seguimiento de expedientes</p></div></div>${who}</div><nav class="tabs" aria-label="Secciones">${tabs}</nav>`;
+}
+
+/* ============ VISTA: INGRESO ============ */
+function vIngreso() {
+  const demo = DB.users.filter((u) => u.activo).slice(0, 6).map((u) =>
+    `<div class="demo-row">${pillRol(u.rol)}<span class="cred">${esc(u.usuario)} · clave: demo</span><button class="btn ghost small" type="button" data-act="demo" data-u="${esc(u.usuario)}">Entrar</button></div>`).join("");
+  const form = ui.reg ? `
+    <h2>Crear cuenta de solicitante</h2>
+    <p class="sub">Para iniciar trámites y seguirlos desde tu cuenta.</p>
+    <form class="stack" data-form="registro" autocomplete="off">
+      ${ui.err ? `<div class="err" role="alert">${esc(ui.err)}</div>` : ""}
+      <div><label class="lbl" for="rg-nombre">Nombre completo o razón social</label><input class="field" id="rg-nombre" name="nombre" required></div>
+      <div><label class="lbl" for="rg-usuario">DNI o CUIT (será tu usuario)</label><input class="field" id="rg-usuario" name="usuario" inputmode="numeric" required></div>
+      <div><label class="lbl" for="rg-clave">Clave (4 caracteres como mínimo)</label><input class="field" id="rg-clave" name="clave" type="password" minlength="4" required></div>
+      <div class="btns"><button class="btn" type="submit">Crear cuenta</button><button class="btn ghost" type="button" data-act="reg" data-v="0">Ya tengo cuenta</button></div>
+    </form>` : `
+    <h2>Ingresar</h2>
+    <p class="sub">Administración, operadores y solicitantes ingresan con su usuario.</p>
+    <form class="stack" data-form="login" autocomplete="off">
+      ${ui.err ? `<div class="err" role="alert">${esc(ui.err)}</div>` : ""}
+      <div><label class="lbl" for="lg-usuario">Usuario</label><input class="field" id="lg-usuario" name="usuario" autocapitalize="off" required></div>
+      <div><label class="lbl" for="lg-clave">Clave</label><input class="field" id="lg-clave" name="clave" type="password" required></div>
+      <div class="btns"><button class="btn" type="submit">Ingresar</button><button class="btn ghost" type="button" data-act="reg" data-v="1">Crear cuenta de solicitante</button></div>
+    </form>
+    <div class="demo"><h3>Cuentas de prueba</h3>${demo}</div>`;
+  return `<div class="login">
+    <div class="card">${form}</div>
+    <div class="side">
+      <div class="intro" style="margin:0"><h2>Sin necesidad de cuenta</h2><p>Cualquier persona puede consultar los requisitos y ver en qué etapa está un expediente.</p></div>
+      <a class="door" href="#requisitos"><h3>Ver requisitos de trámites</h3><p>Registro de título, habilitaciones y renovaciones. Descargá la lista para llevarla completa.</p></a>
+      <a class="door" href="#seguimiento"><h3>Seguir un expediente</h3><p>Con el número de tu comprobante ves la etapa actual hasta su finalización.</p></a>
+    </div></div>`;
+}
+
+/* ============ VISTA: REQUISITOS ============ */
+function vRequisitos() {
+  const chips = [{ id: "todos", nombre: "Todos" }, ...AREAS].map((c) => `<button class="chip" type="button" data-cat="${c.id}" aria-pressed="${c.id === ui.cat}">${esc(c.nombre)}</button>`).join("");
+  const items = DB.tramites.filter((t) => ui.cat === "todos" || t.cat === ui.cat);
+  const lista = items.map((t) => {
+    const m = ui.checks[t.id] || {};
+    const hechos = t.reqs.filter((_, i) => m[i]).length;
+    return `<details class="tramite">
+      <summary><div class="s-main"><h3>${esc(t.nombre)}</h3><p>${t.reqs.length} requisitos</p></div><span class="tag ${t.tipo === "Renovación" ? "renov" : ""}">${esc(t.tipo)}</span><span class="caret" aria-hidden="true"></span></summary>
+      <div class="t-body"><p>${esc(t.desc)}</p>
+        <ul class="reqs">${t.reqs.map((r, i) => `<li><label><input type="checkbox" data-t="${esc(t.id)}" data-i="${i}" ${m[i] ? "checked" : ""}><span>${esc(r)}</span></label></li>`).join("")}</ul>
+        <div class="t-foot"><div class="progress"><span data-prog="${esc(t.id)}">${hechos} de ${t.reqs.length} listos</span><div class="bar-track"><div class="bar-fill" data-fill="${esc(t.id)}" style="width:${t.reqs.length ? (hechos / t.reqs.length) * 100 : 0}%"></div></div></div>
+        <div class="btns"><button class="btn" type="button" data-act="bajar" data-t="${esc(t.id)}" ${downloads ? "" : "hidden"}>Descargar lista</button><button class="btn ghost" type="button" data-act="copiar" data-t="${esc(t.id)}">Copiar lista</button></div></div>
+      </div></details>`;
+  }).join("");
+  return `<div class="intro"><h2>¿Qué trámite necesitás hacer?</h2><p>Elegí el trámite, marcá lo que ya tenés y descargá la lista para llevarla completa a mesa de entradas.</p></div><div class="chips" role="group" aria-label="Filtrar por tipo de trámite">${chips}</div><div class="list">${lista || '<div class="vacio">No hay trámites en esta categoría.</div>'}</div>`;
+}
+function listaTexto(t) {
+  const m = ui.checks[t.id] || {};
+  return [t.nombre.toUpperCase(), "Requisitos para presentar en mesa de entradas (" + t.tipo.toLowerCase() + ")", "Lista generada el " + fecha(hoy()), "", ...t.reqs.map((r, i) => (m[i] ? "[x] " : "[ ] ") + r), "", "Presentá la documentación completa para evitar demoras. Con el número de expediente podés seguir el trámite en esta página."].join("\n");
+}
+
+/* ============ EXPEDIENTE: LÍNEA DE TIEMPO ============ */
+function timeline(x) {
+  const pasos = x.etapas.map((n, i) => {
+    let cls = "pend";
+    if (x.estado === "fin" || i < x.idx) cls = "done"; else if (i === x.idx) cls = "current" + (x.estado === "obs" ? " obs" : "");
+    return `<li class="${cls}"><span class="dot" aria-hidden="true">${cls === "done" ? "✓" : i + 1}</span><strong>${esc(n)}${cls.startsWith("current") ? " (etapa actual)" : ""}</strong></li>`;
+  }).join("");
+  return `<ol class="steps">${pasos}</ol>`;
+}
+function movimientos(x, interno) {
+  const h = x.historial.slice().reverse().map((m) => `<li><time datetime="${esc(m.f)}">${fecha(m.f)}</time><span>${esc(m.t)}${interno && m.por ? `<small>${esc(m.por)}</small>` : ""}</span></li>`).join("");
+  return `<h3 class="sub">Movimientos</h3><ul class="hist">${h}</ul>`;
+}
+function cuerpoExp(x, interno) {
+  const edit = interno && canEdit(x);
+  const acciones = edit ? `<div class="acts">
+      <div><label class="lbl" for="nota-${esc(x.id)}">Comentario</label><textarea class="field" id="nota-${esc(x.id)}" rows="2" placeholder="Opcional para avanzar. Obligatorio para marcar una observación."></textarea></div>
+      <div class="btns">
+        <button class="btn" type="button" data-act="avanzar" data-id="${esc(x.id)}" ${x.estado === "tramite" ? "" : "disabled"}>${x.idx >= x.etapas.length - 2 && x.estado === "tramite" ? "Finalizar expediente" : "Pasar a la siguiente etapa"}</button>
+        <button class="btn ghost" type="button" data-act="observar" data-id="${esc(x.id)}" ${x.estado === "tramite" ? "" : "disabled"}>Marcar observación</button>
+        <button class="btn ghost" type="button" data-act="subsanar" data-id="${esc(x.id)}" ${x.estado === "obs" ? "" : "disabled"}>Observación subsanada</button>
+        <button class="btn ghost" type="button" data-act="nota" data-id="${esc(x.id)}">Agregar nota</button>
+      </div></div>` : "";
+  const aviso = x.estado === "obs" && x.obs ? `<div class="aviso"><b>Qué falta:</b> ${esc(x.obs)}</div>` : "";
+  const t = tramiteDe(x);
+  const meta = interno ? `<p class="meta">${esc(t ? t.nombre : "")} · Área: ${esc(AREA[areaDe(x)] || "—")} · Solicitante: ${esc(x.solicitante)}</p>` : "";
+  return `${meta}${aviso}${timeline(x)}${movimientos(x, interno)}${acciones}`;
+}
+
+/* ============ VISTA: SEGUIMIENTO PÚBLICO ============ */
+const limpiar = (s) => String(s).toUpperCase().replace(/[^A-Z0-9]/g, "");
+function buscarExp(texto) {
+  const q = limpiar(texto); if (!q) return null;
+  return DB.expedientes.find((x) => limpiar(x.id) === q) || (q.length >= 6 ? DB.expedientes.find((x) => limpiar(x.id).endsWith(q)) : null);
+}
+function vSeguimiento() {
+  const ej = DB.expedientes.slice(0, 4).map((x) => `<button type="button" data-exp="${esc(x.id)}">${esc(x.id)}</button>`).join(" ");
+  return `<div class="intro"><h2>Seguí tu expediente</h2><p>Ingresá el número que figura en tu comprobante de ingreso y vas a ver en qué etapa está, hasta su finalización.</p></div>
+    <div class="card"><form class="search" data-form="seguir" autocomplete="off"><label class="lbl" for="exp-input">Número de expediente</label><input class="field" id="exp-input" name="exp" placeholder="Ej.: EXP-2026-004812"><button class="btn" type="submit">Buscar</button></form>
+    <div class="examples"><span>Expedientes de ejemplo para probar:</span><span>${ej}</span></div><div id="resultado" aria-live="polite" style="margin-top:18px"></div></div>`;
+}
+function mostrarPublico(texto) {
+  const x = buscarExp(texto), box = $("#resultado");
+  if (!x) { box.innerHTML = `<div class="noenc">${texto.trim() ? "No encontramos el expediente «" + esc(texto.trim()) + "». Revisá que el número esté igual que en tu comprobante de ingreso." : "Ingresá el número de expediente para buscarlo."}</div>`; return; }
+  const t = tramiteDe(x);
+  box.innerHTML = `<div class="res-head"><div><h2>${esc(x.id)}</h2><p>${esc(t ? t.nombre : "")}</p></div>${pillEstado(x)}</div>${x.estado === "obs" ? '<div class="aviso">El trámite necesita que el solicitante presente documentación. Ingresá con tu cuenta para ver el detalle.</div>' : ""}${timeline(x)}${movimientos(x, false)}`;
+}
+
+/* ============ VISTAS: EXPEDIENTES (operador / admin / solicitante) ============ */
+function listaExp() {
+  let L = visibles();
+  if (ui.est !== "todos") L = L.filter((x) => x.estado === ui.est);
+  const q = limpiar(ui.q);
+  if (q) L = L.filter((x) => limpiar(x.id + x.solicitante + ((tramiteDe(x) || {}).nombre || "")).includes(q));
+  L = L.slice().sort((a, b) => (a.id < b.id ? 1 : -1));
+  if (!L.length) return `<div class="vacio">${visibles().length ? "Ningún expediente coincide con el filtro." : "Todavía no hay expedientes para mostrar."}</div>`;
+  const interno = me && me.rol !== "solicitante";
+  return L.map((x) => {
+    const open = ui.sel === x.id, t = tramiteDe(x);
+    return `<div class="erow ${open ? "open" : ""}"><button class="ehead" type="button" data-act="sel" data-id="${esc(x.id)}" aria-expanded="${open}"><span class="e-id">${esc(x.id)}</span><span class="e-info">${esc(t ? t.nombre : "")}${interno ? " · " + esc(x.solicitante) : ""} · Etapa: ${esc(x.etapas[x.idx])}</span>${pillEstado(x)}</button>${open ? `<div class="ebody">${cuerpoExp(x, true)}</div>` : ""}</div>`;
+  }).join("");
+}
+function vExpedientes() {
+  const ests = [["todos", "Todos"], ["tramite", "En trámite"], ["obs", "Con observaciones"], ["fin", "Finalizados"]].map(([id, n]) => `<button class="chip" type="button" data-est="${id}" aria-pressed="${ui.est === id}">${n}</button>`).join("");
+  const alc = me.rol === "admin" ? "Ves los expedientes de todas las áreas y podés modificarlos." : "Ves y modificás los expedientes de tus áreas: " + me.areas.map((a) => AREA[a]).join(", ") + ".";
+  return `<div class="intro"><h2>Expedientes</h2><p>${esc(alc)}</p></div>
+    <div class="toolbar"><div class="chips" role="group" aria-label="Filtrar por estado">${ests}</div><input class="field" id="exp-q" type="search" placeholder="Buscar por número, solicitante o trámite" value="${esc(ui.q)}" aria-label="Buscar expedientes"></div>
+    <div id="exp-list">${listaExp()}</div>`;
+}
+function vMis() {
+  const L = visibles().slice().sort((a, b) => (a.id < b.id ? 1 : -1));
+  const filas = L.map((x) => {
+    const open = ui.sel === x.id, t = tramiteDe(x);
+    return `<div class="erow ${open ? "open" : ""}"><button class="ehead" type="button" data-act="sel" data-id="${esc(x.id)}" aria-expanded="${open}"><span class="e-id">${esc(x.id)}</span><span class="e-info">${esc(t ? t.nombre : "")} · Etapa: ${esc(x.etapas[x.idx])}</span>${pillEstado(x)}</button>${open ? `<div class="ebody">${cuerpoExp(x, false)}</div>` : ""}</div>`;
+  }).join("");
+  return `<div class="intro"><h2>Mis trámites</h2><p>Acá ves cómo avanza cada expediente que iniciaste. Si algo falta, te lo indicamos en la observación.</p></div>${filas || '<div class="vacio">Todavía no iniciaste ningún trámite. Empezá desde «Nuevo trámite».</div>'}`;
+}
+function vNuevo() {
+  const opts = AREAS.map((a) => { const ts = DB.tramites.filter((t) => t.cat === a.id); return ts.length ? `<optgroup label="${esc(a.nombre)}">${ts.map((t) => `<option value="${esc(t.id)}">${esc(t.nombre)}</option>`).join("")}</optgroup>` : ""; }).join("");
+  return `<div class="intro"><h2>Iniciar un trámite</h2><p>Elegí el trámite y revisá los requisitos. Al iniciarlo recibís un número de expediente para seguirlo.</p></div>
+    <div class="card"><form class="stack" data-form="nuevo" autocomplete="off"><div><label class="lbl" for="nx-tramite">Trámite</label><select class="field" id="nx-tramite" name="tramite" data-chg="prev">${opts}</select></div>
+    <div id="nx-prev"></div><div class="btns"><button class="btn" type="submit">Iniciar trámite</button></div></form></div>`;
+}
+function previewReqs() {
+  const sel = $("#nx-tramite"); if (!sel) return;
+  const t = DB.tramites.find((x) => x.id === sel.value); if (!t) return;
+  $("#nx-prev").innerHTML = `<p class="hint">${esc(t.desc)}</p><h3 class="sub" style="margin-top:12px">Requisitos a presentar en mesa de entradas</h3><ul class="reqs">${t.reqs.map((r) => `<li style="padding:7px 2px">${esc(r)}</li>`).join("")}</ul>`;
+}
+
+/* ============ VISTA: PANEL (admin) ============ */
+function vPanel() {
+  const E = DB.expedientes, c = (s) => E.filter((x) => x.estado === s).length;
+  const filas = AREAS.map((a) => { const L = E.filter((x) => areaDe(x) === a.id); const n = (s) => L.filter((x) => x.estado === s).length; return `<tr><td>${esc(a.nombre)}</td><td class="num">${n("tramite")}</td><td class="num">${n("obs")}</td><td class="num">${n("fin")}</td></tr>`; }).join("");
+  const rec = E.flatMap((x) => x.historial.map((m) => ({ ...m, id: x.id }))).sort((a, b) => (a.f < b.f ? 1 : a.f > b.f ? -1 : 0)).slice(0, 8)
+    .map((m) => `<tr><td style="white-space:nowrap">${fecha(m.f)}</td><td style="white-space:nowrap">${esc(m.id)}</td><td>${esc(m.t)}</td><td>${esc(m.por || "")}</td></tr>`).join("");
+  return `<div class="intro"><h2>Panel de administración</h2><p>Resumen de todas las áreas y últimos movimientos registrados.</p></div>
+    <div class="stats"><div class="stat"><b>${E.length}</b><span>Expedientes</span></div><div class="stat"><b>${c("tramite")}</b><span>En trámite</span></div><div class="stat"><b>${c("obs")}</b><span>Con observaciones</span></div><div class="stat"><b>${c("fin")}</b><span>Finalizados</span></div></div>
+    <div class="tblwrap"><table><thead><tr><th>Área</th><th class="num">En trámite</th><th class="num">Observados</th><th class="num">Finalizados</th></tr></thead><tbody>${filas}</tbody></table></div>
+    <h3 class="sec">Últimos movimientos</h3>
+    <div class="tblwrap"><table><thead><tr><th>Fecha</th><th>Expediente</th><th>Movimiento</th><th>Registrado por</th></tr></thead><tbody>${rec}</tbody></table></div>`;
+}
+
+/* ============ VISTA: TRÁMITES (admin) ============ */
+function vTramites() {
+  const areaOpts = AREAS.map((a) => `<option value="${a.id}">${esc(a.nombre)}</option>`).join("");
+  const nuevo = `<details class="tramite" style="margin-bottom:14px"><summary><div class="s-main"><h3>Agregar un trámite nuevo</h3></div><span class="caret" aria-hidden="true"></span></summary><div class="t-body"><form class="stack" data-form="tramite-nuevo" style="padding-top:14px" autocomplete="off">
+    <div class="grid2"><div><label class="lbl" for="tn-nombre">Nombre</label><input class="field" id="tn-nombre" name="nombre" required></div><div><label class="lbl" for="tn-cat">Área</label><select class="field" id="tn-cat" name="cat">${areaOpts}</select></div></div>
+    <div class="grid2"><div><label class="lbl" for="tn-tipo">Tipo</label><select class="field" id="tn-tipo" name="tipo"><option>Primera vez</option><option>Renovación</option></select></div><div><label class="lbl" for="tn-desc">Descripción breve</label><input class="field" id="tn-desc" name="desc"></div></div>
+    <div><label class="lbl" for="tn-reqs">Requisitos (uno por línea)</label><textarea class="field" id="tn-reqs" name="reqs" rows="5" required></textarea></div><div class="btns"><button class="btn" type="submit">Agregar trámite</button></div></form></div></details>`;
+  const lista = DB.tramites.map((t) => {
+    const enUso = DB.expedientes.some((x) => x.tramiteId === t.id), conf = ui.confirm === "del-" + t.id;
+    return `<details class="tramite"><summary><div class="s-main"><h3>${esc(t.nombre)}</h3><p>${esc(AREA[t.cat])} · ${t.reqs.length} requisitos</p></div><span class="tag ${t.tipo === "Renovación" ? "renov" : ""}">${esc(t.tipo)}</span><span class="caret" aria-hidden="true"></span></summary>
+      <div class="t-body"><div class="stack" style="padding-top:14px"><div><label class="lbl" for="tr-n-${esc(t.id)}">Nombre</label><input class="field" id="tr-n-${esc(t.id)}" value="${esc(t.nombre)}"></div>
+      <div><label class="lbl" for="tr-d-${esc(t.id)}">Descripción</label><input class="field" id="tr-d-${esc(t.id)}" value="${esc(t.desc)}"></div>
+      <div><label class="lbl" for="tr-r-${esc(t.id)}">Requisitos (uno por línea)</label><textarea class="field" id="tr-r-${esc(t.id)}" rows="${Math.min(12, t.reqs.length + 1)}">${esc(t.reqs.join("\n"))}</textarea></div>
+      <div class="btns"><button class="btn" type="button" data-act="tramite-save" data-id="${esc(t.id)}">Guardar cambios</button>
+      ${enUso ? '<span class="hint" style="align-self:center">No se puede eliminar: tiene expedientes.</span>' : conf ? `<button class="btn danger" type="button" data-act="tramite-del-ok" data-id="${esc(t.id)}">Confirmar eliminación</button><button class="btn ghost" type="button" data-act="tramite-del-no">Cancelar</button>` : `<button class="btn danger" type="button" data-act="tramite-del" data-id="${esc(t.id)}">Eliminar trámite</button>`}</div></div></div></details>`;
+  }).join("");
+  return `<div class="intro"><h2>Trámites y requisitos</h2><p>Lo que cargues acá es lo que ven los solicitantes en la página de requisitos.</p></div>${nuevo}<div class="list">${lista}</div>`;
+}
+
+/* ============ VISTA: USUARIOS (admin) ============ */
+function areasChecks(u) {
+  return `<div class="checks">${AREAS.map((a) => `<label><input type="checkbox" data-chg="area" data-id="${esc(u.id)}" data-area="${a.id}" ${u.areas.includes(a.id) ? "checked" : ""}>${esc(a.nombre)}</label>`).join("")}</div>`;
+}
+function vUsuarios() {
+  const chips = [["todos", "Todos"], ["admin", "Administradores"], ["operador", "Operadores"], ["solicitante", "Solicitantes"]].map(([id, n]) => `<button class="chip" type="button" data-urol="${id}" aria-pressed="${ui.urol === id}">${n}</button>`).join("");
+  const filas = DB.users.filter((u) => ui.urol === "todos" || u.rol === ui.urol).map((u) => {
+    const self = u.id === me.id;
+    return `<tr><td><b>${esc(u.nombre)}</b><br><span class="hint">${esc(u.usuario)}</span></td>
+      <td>${self ? pillRol(u.rol) : `<select class="field" data-chg="rol" data-id="${esc(u.id)}" aria-label="Perfil de ${esc(u.nombre)}">${Object.keys(ROL).map((r) => `<option value="${r}" ${u.rol === r ? "selected" : ""}>${ROL[r]}</option>`).join("")}</select>`}</td>
+      <td>${u.rol === "operador" ? areasChecks(u) : '<span class="hint">—</span>'}</td>
+      <td>${u.activo ? '<span class="pill fin">Activo</span>' : '<span class="pill off">Desactivado</span>'}</td>
+      <td>${self ? "" : `<button class="btn ghost small" type="button" data-act="user-toggle" data-id="${esc(u.id)}">${u.activo ? "Desactivar" : "Activar"}</button>`}</td></tr>`;
+  }).join("");
+  const conf = ui.confirm === "reset";
+  return `<div class="intro"><h2>Usuarios</h2><p>Cada operador modifica solo los expedientes de las áreas que le asignes. Los solicitantes ven únicamente los suyos.</p></div>
+    <div class="chips" role="group" aria-label="Filtrar por perfil">${chips}</div>
+    <div class="tblwrap"><table><thead><tr><th>Usuario</th><th>Perfil</th><th>Áreas</th><th>Estado</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>
+    <h3 class="sec">Agregar usuario</h3>
+    <div class="card"><form class="stack" data-form="usuario-nuevo" autocomplete="off"><div class="grid2"><div><label class="lbl" for="un-nombre">Nombre completo</label><input class="field" id="un-nombre" name="nombre" required></div><div><label class="lbl" for="un-usuario">Usuario</label><input class="field" id="un-usuario" name="usuario" autocapitalize="off" required></div></div>
+    <div class="grid2"><div><label class="lbl" for="un-clave">Clave inicial</label><input class="field" id="un-clave" name="clave" type="password" minlength="4" required></div><div><label class="lbl" for="un-rol">Perfil</label><select class="field" id="un-rol" name="rol"><option value="operador">Operador</option><option value="admin">Administrador</option><option value="solicitante">Solicitante</option></select></div></div>
+    <div><span class="lbl">Áreas (solo para operadores)</span><div class="checks">${AREAS.map((a) => `<label><input type="checkbox" name="areas" value="${a.id}">${esc(a.nombre)}</label>`).join("")}</div></div>
+    <div class="btns"><button class="btn" type="submit">Agregar usuario</button></div></form></div>
+    <h3 class="sec">Datos de ejemplo</h3>
+    <div class="btns">${conf ? '<button class="btn danger" type="button" data-act="reset-ok">Confirmar: volver a los datos de ejemplo</button><button class="btn ghost" type="button" data-act="reset-no">Cancelar</button>' : '<button class="btn danger" type="button" data-act="reset">Restablecer datos de ejemplo</button>'}</div>`;
+}
+
+/* ============ VISTA: QR (admin) ============ */
+let qrSvg = "";
+function baseUrl() { try { return location.href.split("#")[0]; } catch (e) { return ""; } }
+function vCompartir() {
+  return `<div class="intro"><h2>Código QR y enlace</h2><p>Imprimí el código QR en carteles o folletos de las oficinas. Quien lo escanee llega directo a esta página.</p></div>
+    <div class="card share"><div class="qrbox" id="qr" role="img" aria-label="Código QR de la página"></div>
+    <div class="stack"><div><label class="lbl" for="qr-target">El código abre</label><select class="field" id="qr-target"><option value="">Inicio (ingreso y consultas)</option><option value="requisitos">Requisitos de trámites</option><option value="seguimiento">Seguimiento de expedientes</option></select></div>
+    <div><label class="lbl" for="qr-url">Dirección de la página</label><input class="field" id="qr-url" type="url" spellcheck="false"><p class="hint" style="margin-top:6px">Cuando la página tenga su dirección definitiva, pegala acá y descargá el QR otra vez.</p></div>
+    <div><label class="lbl" for="qr-final">Enlace completo</label><input class="field" id="qr-final" readonly></div>
+    <div class="btns"><button class="btn" id="btn-copiar-link" type="button" data-act="copiar-link">Copiar enlace</button><button class="btn ghost" id="btn-bajar-qr" type="button" data-act="bajar-qr" ${downloads ? "" : "hidden"}>Descargar QR para imprimir</button></div></div></div>`;
+}
+function urlFinal() { const b = ($("#qr-url").value || "").trim().split("#")[0], d = $("#qr-target").value; return b ? b + (d ? "#" + d : "") : ""; }
+function renderQR() {
+  if (!$("#qr")) return;
+  const url = urlFinal(); $("#qr-final").value = url;
+  const box = $("#qr");
+  if (!url || typeof qrcode !== "function") { qrSvg = ""; box.innerHTML = ""; return; }
+  try {
+    const qr = qrcode(0, "M"); qr.addData(url); qr.make();
+    const n = qr.getModuleCount(), m = 4, size = n + m * 2; let d = "";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
+    qrSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#ffffff"/><path d="${d}" fill="#000000"/></svg>`;
+    box.innerHTML = qrSvg;
+  } catch (e) { box.textContent = "La dirección es demasiado larga para un QR."; }
+}
+
+/* ============ RENDER ============ */
+const VISTAS = { ingreso: vIngreso, requisitos: vRequisitos, seguimiento: vSeguimiento, expedientes: vExpedientes, mis: vMis, nuevo: vNuevo, panel: vPanel, tramites: vTramites, usuarios: vUsuarios, compartir: vCompartir };
+function render() {
+  const v = vistaActual();
+  renderHdr();
+  $("#app").innerHTML = VISTAS[v]();
+  if (v === "compartir") { $("#qr-url").value = ui.qrBase || baseUrl(); renderQR(); }
+  if (v === "nuevo") previewReqs();
+}
+window.addEventListener("hashchange", () => { ui.err = ""; ui.confirm = null; render(); window.scrollTo(0, 0); });
+
+/* ============ EVENTOS ============ */
+function entrar(u) {
+  me = u; ui.err = ""; ui.sel = null;
+  try { sessionStorage.setItem(SKEY, u.id); } catch (e) {}
+  ir(vistasPermitidas()[0]);
+}
+document.addEventListener("click", (e) => {
+  const t = e.target;
+  const chipCat = t.closest("[data-cat]"); if (chipCat) { ui.cat = chipCat.dataset.cat; render(); return; }
+  const chipEst = t.closest("[data-est]"); if (chipEst) { ui.est = chipEst.dataset.est; render(); return; }
+  const chipRol = t.closest("[data-urol]"); if (chipRol) { ui.urol = chipRol.dataset.urol; render(); return; }
+  const ex = t.closest("[data-exp]"); if (ex) { $("#exp-input").value = ex.dataset.exp; mostrarPublico(ex.dataset.exp); return; }
+  const b = t.closest("[data-act]"); if (!b) return;
+  const a = b.dataset.act, id = b.dataset.id;
+  const x = id ? DB.expedientes.find((e2) => e2.id === id) : null;
+  const nota = () => { const el = $("#nota-" + id); return el ? el.value.trim() : ""; };
+  switch (a) {
+    case "logout": me = null; ui.sel = null; try { sessionStorage.removeItem(SKEY); } catch (er) {} ir("ingreso"); break;
+    case "reg": ui.reg = b.dataset.v === "1"; ui.err = ""; render(); break;
+    case "demo": { const u = DB.users.find((q) => q.usuario === b.dataset.u && q.activo); if (u) entrar(u); break; }
+    case "sel": ui.sel = ui.sel === id ? null : id; render(); break;
+    case "avanzar": if (x) { avanzar(x, nota()); render(); toast("Expediente actualizado"); } break;
+    case "observar": if (x) { const n = nota(); if (!n) { toast("Escribí qué documentación falta en el comentario."); break; } observar(x, n); render(); toast("Observación registrada"); } break;
+    case "subsanar": if (x) { subsanar(x, nota()); render(); toast("Observación subsanada"); } break;
+    case "nota": if (x) { const n = nota(); if (!n) { toast("Escribí el comentario antes de agregarlo."); break; } agregarNota(x, n); render(); toast("Nota agregada"); } break;
+    case "bajar": { const tr = DB.tramites.find((q) => q.id === b.dataset.t); if (tr) guardarArchivo("requisitos-" + tr.id + ".txt", listaTexto(tr), "Lista guardada"); break; }
+    case "copiar": { const tr = DB.tramites.find((q) => q.id === b.dataset.t); if (tr) copiar(listaTexto(tr), "Lista copiada"); break; }
+    case "tramite-save": {
+      if (!me || me.rol !== "admin") break;
+      const tr = DB.tramites.find((q) => q.id === id); if (!tr) break;
+      const nom = $("#tr-n-" + id).value.trim(), reqs = $("#tr-r-" + id).value.split("\n").map((s) => s.trim()).filter(Boolean);
+      if (!nom || !reqs.length) { toast("El trámite necesita un nombre y al menos un requisito."); break; }
+      tr.nombre = nom; tr.desc = $("#tr-d-" + id).value.trim(); tr.reqs = reqs; save(); toast("Trámite guardado"); break;
+    }
+    case "tramite-del": ui.confirm = "del-" + id; render(); break;
+    case "tramite-del-no": ui.confirm = null; render(); break;
+    case "tramite-del-ok": if (me && me.rol === "admin" && !DB.expedientes.some((q) => q.tramiteId === id)) { DB.tramites = DB.tramites.filter((q) => q.id !== id); save(); toast("Trámite eliminado"); } ui.confirm = null; render(); break;
+    case "user-toggle": { if (!me || me.rol !== "admin" || id === me.id) break; const u = DB.users.find((q) => q.id === id); if (u) { u.activo = !u.activo; save(); render(); toast(u.activo ? "Usuario activado" : "Usuario desactivado"); } break; }
+    case "reset": ui.confirm = "reset"; render(); break;
+    case "reset-no": ui.confirm = null; render(); break;
+    case "reset-ok": if (me && me.rol === "admin") { DB = seed(); save(); me = DB.users.find((q) => q.id === "u-admin"); ui.confirm = null; ui.sel = null; render(); toast("Datos de ejemplo restablecidos"); } break;
+    case "copiar-link": { const u = urlFinal(); if (u) copiar(u, "Enlace copiado"); break; }
+    case "bajar-qr": if (qrSvg) guardarArchivo("qr-tramites-salud.svg", qrSvg, "QR guardado"); break;
+  }
+});
+document.addEventListener("submit", (e) => {
+  const f = e.target.closest("[data-form]"); if (!f) return;
+  e.preventDefault();
+  const d = new FormData(f), g = (k) => String(d.get(k) || "").trim();
+  switch (f.dataset.form) {
+    case "login": {
+      const u = DB.users.find((q) => q.usuario.toLowerCase() === g("usuario").toLowerCase());
+      if (!u || u.clave !== String(d.get("clave") || "")) { ui.err = "Usuario o clave incorrectos."; render(); }
+      else if (!u.activo) { ui.err = "Tu cuenta está desactivada. Consultá con la administración."; render(); }
+      else entrar(u);
+      break;
+    }
+    case "registro": {
+      if (DB.users.some((q) => q.usuario.toLowerCase() === g("usuario").toLowerCase())) { ui.err = "Ya existe una cuenta con ese DNI o CUIT."; render(); break; }
+      const u = { id: nuevoId("u"), nombre: g("nombre"), usuario: g("usuario"), clave: String(d.get("clave") || ""), rol: "solicitante", areas: [], activo: true };
+      DB.users.push(u); save(); ui.reg = false; entrar(u); toast("Cuenta creada"); break;
+    }
+    case "seguir": mostrarPublico(g("exp")); break;
+    case "nuevo": {
+      if (!me || me.rol !== "solicitante") break;
+      const t = DB.tramites.find((q) => q.id === g("tramite")); if (!t) break;
+      const id = "EXP-" + new Date().getFullYear() + "-" + String(DB.seq++).padStart(6, "0");
+      DB.expedientes.push({ id, tramiteId: t.id, sid: me.id, solicitante: me.nombre, estado: "tramite", etapas: etapasDe(t.cat), idx: 0, obs: "", historial: [{ f: hoy(), t: "Trámite iniciado por el solicitante", por: me.nombre }] });
+      save(); ui.sel = id; ir("mis"); toast("Trámite iniciado: " + id); break;
+    }
+    case "tramite-nuevo": {
+      if (!me || me.rol !== "admin") break;
+      const reqs = g("reqs").split("\n").map((s) => s.trim()).filter(Boolean);
+      if (!reqs.length) { toast("Agregá al menos un requisito."); break; }
+      DB.tramites.push({ id: nuevoId("t"), cat: g("cat"), tipo: g("tipo"), nombre: g("nombre"), desc: g("desc"), reqs }); save(); render(); toast("Trámite agregado"); break;
+    }
+    case "usuario-nuevo": {
+      if (!me || me.rol !== "admin") break;
+      if (DB.users.some((q) => q.usuario.toLowerCase() === g("usuario").toLowerCase())) { toast("Ya existe un usuario con ese nombre."); break; }
+      const rol = g("rol");
+      DB.users.push({ id: nuevoId("u"), nombre: g("nombre"), usuario: g("usuario"), clave: String(d.get("clave") || ""), rol, areas: rol === "operador" ? d.getAll("areas") : [], activo: true });
+      save(); render(); toast("Usuario agregado"); break;
+    }
+  }
+});
+document.addEventListener("change", (e) => {
+  const t = e.target;
+  if (t.matches("input[type=checkbox][data-t]")) {
+    const tr = DB.tramites.find((q) => q.id === t.dataset.t); if (!tr) return;
+    (ui.checks[tr.id] = ui.checks[tr.id] || {})[t.dataset.i] = t.checked;
+    const h = tr.reqs.filter((_, i) => ui.checks[tr.id][i]).length;
+    $(`[data-prog="${tr.id}"]`).textContent = h + " de " + tr.reqs.length + " listos";
+    $(`[data-fill="${tr.id}"]`).style.width = (h / tr.reqs.length) * 100 + "%"; return;
+  }
+  if (t.id === "nx-tramite") { previewReqs(); return; }
+  if (t.id === "qr-target") { renderQR(); return; }
+  if (!me || me.rol !== "admin") return;
+  if (t.dataset.chg === "rol") {
+    const u = DB.users.find((q) => q.id === t.dataset.id); if (!u || u.id === me.id) return;
+    u.rol = t.value; if (u.rol !== "operador") u.areas = []; save(); render(); toast("Perfil actualizado");
+  } else if (t.dataset.chg === "area") {
+    const u = DB.users.find((q) => q.id === t.dataset.id); if (!u) return;
+    u.areas = t.checked ? [...new Set([...u.areas, t.dataset.area])] : u.areas.filter((a) => a !== t.dataset.area); save(); toast("Áreas actualizadas");
+  }
+});
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.id === "exp-q") { ui.q = t.value; $("#exp-list").innerHTML = listaExp(); }
+  else if (t.id === "qr-url") { ui.qrBase = t.value; renderQR(); }
+});
+
+/* ============ INICIO ============ */
+render();
+(async () => { try { downloads = await claude.use("downloads"); } catch (e) { downloads = null; } if (downloads) { const v = vistaActual(); if (v === "requisitos" || v === "compartir") render(); } })();
+</script>
